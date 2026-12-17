@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""Применяет портальный мод к исходникам DDNet.
+"""Применяет портальный мод к исходникам DDNet (актуальная ветка 2024+).
 
 Использование:
     python3 apply_portal.py /путь/к/папке/ddnet
-
-Скрипт кладёт portal.h/portal.cpp, правит нужные файлы (с резервными копиями
-*.bak) и сам подбирает имена, которые отличаются между версиями DDNet
-(GetCid/GetCID, m_ClientId/m_ClientID и т.д.).
 """
 import re
 import shutil
@@ -71,11 +67,7 @@ def main():
     entity_h = need(srv / "entity.h")
     char_h = need(ent / "character.h")
     char_cpp = need(ent / "character.cpp")
-    # ddracechat.h в разных версиях DDNet лежит в разных местах
-    chat_h = srv / "ddracechat.h"
-    if not chat_h.exists():
-        chat_h = root / "src" / "game" / "ddracechat.h"
-    need(chat_h)
+    gamecontext_cpp = need(srv / "gamecontext.cpp")
     chat_cpp = need(srv / "ddracechat.cpp")
     engine_server_h = need(root / "src" / "engine" / "server.h")
 
@@ -207,20 +199,21 @@ def main():
         write(char_cpp, s)
     print("+ character.cpp")
 
-    # ---------- 7. команда /portal ----------
-    s = read(chat_h)
+    # ---------- 7. команда /portal (регистрация в gamecontext.cpp) ----------
+    s = read(gamecontext_cpp)
     if "ConPortal" not in s:
-        m = re.search(r"^(CHAT_COMMAND|CONSOLE_COMMAND)\(", s, re.M)
+        m = re.search(r'Console\(\)->Register\("save".*?\);', s)
         if not m:
-            die("не нашёл строк CHAT_COMMAND/CONSOLE_COMMAND в ddracechat.h")
-        macro = m.group(1)
+            die("не нашёл регистрации команды save в gamecontext.cpp")
         line = (
-            '%s("portal", "", CFGFLAG_CHAT | CFGFLAG_SERVER, ConPortal, this, '
-            '"Portal laser mode")\n' % macro
+            '\tConsole()->Register("portal", "", CFGFLAG_CHAT | CFGFLAG_SERVER, '
+            'ConPortal, this, "Portal laser mode");\n'
         )
-        s = insert_after_line_containing(s, m.start(), line)
-        write(chat_h, s)
+        s = s[: m.end()] + "\n" + line + s[m.end():]
+        write(gamecontext_cpp, s)
+    print("+ gamecontext.cpp (регистрация /portal)")
 
+    # ---------- 8. реализация ConPortal в ddracechat.cpp ----------
     if "ConPortal" not in cc:
         cc = cc.rstrip("\n") + (
             "\n\n"
@@ -249,14 +242,9 @@ def main():
             "}\n" % {"field": client_field, "check": check_fn}
         )
         write(chat_cpp, cc)
-    print("+ ddracechat.h, ddracechat.cpp")
+    print("+ ddracechat.cpp (ConPortal)")
 
-    print("\nГотово. Теперь сборка:")
-    print("  cd %s" % root)
-    print("  cmake -B build -DCMAKE_BUILD_TYPE=Release")
-    print("  cmake --build build -t DDNet-Server")
-    print('  ./build/DDNet-Server "sv_register 0"')
-    print("В игре: connect localhost, в чате /portal")
+    print("\nГотово. Сборка в workflow должна пройти дальше.")
 
 
 if __name__ == "__main__":
