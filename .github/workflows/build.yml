@@ -42,7 +42,7 @@ jobs:
         mkdir release
         cd release
         cmake -A x64 -DEXCEPTION_HANDLING=ON -DVULKAN=OFF -DCLIENT=OFF -DCMAKE_BUILD_TYPE=Release -Werror=dev -Wno-error=author -DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=. ..
-        cmake --build . --config Release --target DDNet-Server
+        cmake --build . --config Release --target game-server
 
     - name: Package server
       run: |
