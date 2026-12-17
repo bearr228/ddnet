@@ -41,7 +41,7 @@ jobs:
       run: |
         mkdir release
         cd release
-        cmake -A x64 -DEXCEPTION_HANDLING=ON -DVULKAN=OFF -DCLIENT=OFF -DCMAKE_BUILD_TYPE=Release -Werror=dev -DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=. ..
+        cmake -A x64 -DEXCEPTION_HANDLING=ON -DVULKAN=OFF -DCLIENT=OFF -DCMAKE_BUILD_TYPE=Release -Werror=dev -Wno-error=author -DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=. ..
         cmake --build . --config Release --target DDNet-Server
 
     - name: Package server
