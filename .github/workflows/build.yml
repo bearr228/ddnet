@@ -15,8 +15,10 @@ jobs:
 
     - name: Apply portal mod
       shell: bash
+      env:
+        PYTHONUTF8: "1"
+        
       run: python portal-mod/apply_portal.py .
-
     - name: Install Vulkan SDK
       uses: humbletim/install-vulkan-sdk@v1.2
       with:
