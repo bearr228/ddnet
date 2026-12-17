@@ -72,10 +72,10 @@ def main():
     char_h = need(ent / "character.h")
     char_cpp = need(ent / "character.cpp")
     # ddracechat.h в разных версиях DDNet лежит в разных местах
-chat_h = srv / "ddracechat.h"
-if not chat_h.exists():
-    chat_h = root / "src" / "game" / "ddracechat.h"
-need(chat_h)
+    chat_h = srv / "ddracechat.h"
+    if not chat_h.exists():
+        chat_h = root / "src" / "game" / "ddracechat.h"
+    need(chat_h)
     chat_cpp = need(srv / "ddracechat.cpp")
     engine_server_h = need(root / "src" / "engine" / "server.h")
 
