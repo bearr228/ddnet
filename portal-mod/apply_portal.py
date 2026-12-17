@@ -68,7 +68,7 @@ def main():
     cmake = need(root / "CMakeLists.txt")
     gameworld_h = need(srv / "gameworld.h")
     player_h = need(srv / "player.h")
-    entity_h = need(srv / "entity.h")В
+    entity_h = need(srv / "entity.h")
     char_h = need(ent / "character.h")
     char_cpp = need(ent / "character.cpp")
     # ddracechat.h в разных версиях DDNet лежит в разных местах
